@@ -1,0 +1,123 @@
+
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamborghini X Racing</title>
+<style>
+body {
+  margin: 0;
+  background: #09051c;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+canvas {
+  background: #17122d;
+  width: 95%;
+  max-width: 400px;
+  border: 3px solid #00eaff;
+  border-radius: 12px;
+}
+button {
+  padding: 18px 35px;\
+  
+  margin: 8px;
+  background: #ffdf00;
+  border: 0;
+  border-radius: 12px;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+<h2>🏎️ LAMBORGHINI X</h2>
+<p>NEON CITY RACING 🌆</p>
+<p id="score">SCORE: 0</p>
+<canvas id="game" width="360" height="550"></canvas>
+<div>
+<button id="left">⬅️</button>
+<button id="right">➡️</button>
+</div>
+<button onclick="start()">START RACE 🏁</button>
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+let car = 160, enemies = [], score = 0;
+let playing = false, frame = 0;
+
+function drawCar(x,y,color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x,y,40,70);
+  ctx.fillStyle = "#111";
+  ctx.fillRect(x+5,y+12,30,18);
+  ctx.fillRect(x+5,y+42,30,15);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x+5,y+3,8,5);
+  ctx.fillRect(x+27,y+3,8,5);
+}
+
+function start() {
+  car = 160;
+  enemies = [];
+  score = 0;
+  frame = 0;
+  playing = true;
+  loop();
+}
+
+function loop() {
+  if (!playing) return;
+  ctx.clearRect(0,0,360,550);
+
+  // Neon city road
+  ctx.fillStyle = "#29213b";
+  ctx.fillRect(45,0,270,550);
+  ctx.fillStyle = "#00eaff";
+  ctx.fillRect(45,0,4,550);
+  ctx.fillRect(311,0,4,550);
+
+  // Road markings
+  for(let i=0;i<8;i++) {
+    ctx.fillStyle="#fff";
+    ctx.fillRect(177,(i*90+frame*7)%620,6,35);
+  }
+
+  // Traffic
+  if(frame%55===0) {
+    enemies.push({x:65+Math.floor(Math.random()*5)*50,y:-75});
+  }
+
+  enemies.forEach(e=>{
+    e.y += 5;
+    drawCar(e.x,e.y,"#ff287d");
+    if(e.y>480 && e.y<540 &&
+       car<e.x+40 && car+40>e.x) {
+      playing=false;
+      alert("CRASH! Final score: "+score);
+    }
+  });
+  enemies=enemies.filter(e=>e.y<570);
+
+  drawCar(car,450,"#ffe000");
+  score++;
+  document.getElementById("score").textContent=
+    "SCORE: "+score+" | SPEED: 300 KM/H";
+
+  frame++;
+  requestAnimationFrame(loop);
+}
+
+function move(n) {
+  if(playing) car=Math.max(50,Math.min(270,car+n));
+}
+document.getElementById("left").onpointerdown=()=>move(-45);
+document.getElementById("right").onpointerdown=()=>move(45);
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft") move(-45);
+  if(e.key==="ArrowRight") move(45);
+});
+</script>
+</body>
+</html>
+could you make a game
